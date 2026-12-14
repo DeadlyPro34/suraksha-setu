@@ -134,7 +134,7 @@ export default function OfficialDashboard() {
 
         <aside className="space-y-6">
           <section>
-            <div className="mb-3 flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Shelter availability</h2><Link href="/official/shelters" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">View all <span aria-hidden="true">→</span></Link></div>
+            <div className="mb-3 flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Shelter availability</h2><Link href="/official/shelters" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">All shelters <span aria-hidden="true">→</span></Link></div>
             <div className="card space-y-4 p-5">
               {loading ? <div role="status" aria-label="Loading shelters" className="animate-pulse space-y-4">
                 {[0, 1, 2, 3].map((item) => <div key={item} className="space-y-2"><div className="flex justify-between gap-3"><div className="h-4 w-32 rounded bg-slate-200" /><div className="h-4 w-16 rounded bg-slate-100" /></div><div className="h-2 rounded-full bg-slate-100" /></div>)}
@@ -164,7 +164,7 @@ export default function OfficialDashboard() {
       </div>
 
       <section>
-        <div className="mb-3 flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Field officer work reports</h2><p className="mt-1 text-sm text-slate-500">Recent completion updates submitted from the field.</p></div><Link href="/field-officers" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">Field officer assignments <span aria-hidden="true">→</span></Link></div>
+        <div className="mb-3 flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Field officer work reports</h2><p className="mt-1 text-sm text-slate-500">Recent completion updates submitted from the field.</p></div><Link href="/field-officers" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">View assignments <span aria-hidden="true">→</span></Link></div>
         {officerReportsUnavailable && <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Officer report data is unavailable because the backend has not loaded the latest routes. Restart the backend service, then refresh.</p>}
         {loading ? <p role="status" className="card p-5 text-sm text-slate-500">Loading officer reports…</p> : officerTasks.length === 0 ? <p className="card p-5 text-sm text-slate-500">No field officer completion reports yet.</p> : <div className="grid gap-3 xl:grid-cols-2">{officerTasks.slice(0, 4).map((task) => <article key={task.id} className="card p-4">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{task.assignee_name || "Field officer"}</h3><p className="mt-1 text-sm text-slate-600">{task.message}</p><p className="mt-1 text-xs text-slate-500">Incident {task.incident_id || "unavailable"}{task.completed_at ? ` · ${new Date(task.completed_at).toLocaleString()}` : ""}</p></div><span className={`badge ${task.completion_acknowledged_at ? "badge-success" : "badge-warning"}`}>{task.completion_acknowledged_at ? "Acknowledged" : "Needs review"}</span></div>

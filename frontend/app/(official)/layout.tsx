@@ -129,7 +129,7 @@ export default function OfficialLayout({ children }: { children: ReactNode }) {
         </nav>
         <div className="shrink-0 border-t border-white/10 px-5 py-4 text-sm text-blue-100">
           <span className={`mr-2 inline-block h-2 w-2 rounded-full ${backend === "connected" ? "bg-emerald-400" : backend === "offline" ? "bg-red-400" : "bg-amber-400"}`} />
-          Backend: {backend === "connected" ? "connected" : backend === "offline" ? "offline" : "checking"}
+          {backend === "connected" ? "System online" : backend === "offline" ? "Backend: offline" : "Backend: checking"}
         </div>
       </aside>
 
