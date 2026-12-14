@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
+import { AuthLoading } from "@/components/AuthLoading";
 import { getCurrentUser } from "@/lib/api";
 import { homeForRole } from "@/lib/auth";
 
@@ -32,13 +33,7 @@ export default function CitizenLayout({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  if (!authorized) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
-        Checking authentication…
-      </main>
-    );
-  }
+  if (!authorized) return <AuthLoading />;
 
   return children;
 }

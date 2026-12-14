@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BrandMark } from "@/components/Brand";
+import { AuthLoading } from "@/components/AuthLoading";
 import { getCurrentUser } from "@/lib/api";
 import { homeForRole } from "@/lib/auth";
 import { User } from "@/lib/types";
@@ -37,7 +38,7 @@ export default function FieldOfficerLayout({ children }: { children: ReactNode }
     router.replace("/login");
   };
 
-  if (!authorized) return <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">Checking authentication…</main>;
+  if (!authorized) return <AuthLoading />;
   const navigation = [
     { label: "My tasks", href: "/field-officer", icon: "tasks" as const, active: pathname === "/field-officer" },
     { label: "Safety & resources", href: "/field-officer/resources", icon: "resources" as const, active: pathname.startsWith("/field-officer/resources") },

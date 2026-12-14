@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/Brand";
+import { AuthLoading } from "@/components/AuthLoading";
 import { checkHealth, getCurrentUser } from "@/lib/api";
 import { homeForRole } from "@/lib/auth";
 import { User } from "@/lib/types";
@@ -106,7 +107,7 @@ export default function OfficialLayout({ children }: { children: ReactNode }) {
   };
 
   if (!authorized) {
-    return <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">Checking authentication…</main>;
+    return <AuthLoading />;
   }
 
   const currentPage = pageTitles[pathname] || pageTitles["/dashboard"];
