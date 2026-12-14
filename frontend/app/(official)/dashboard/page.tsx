@@ -106,14 +106,23 @@ export default function OfficialDashboard() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
         <section className="min-w-0">
-          <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="mb-3 flex items-start justify-between gap-3">
             <h2 className="text-lg font-bold text-slate-900">Incident reports</h2>
-            <Link href="/incidents" className="text-sm font-semibold text-blue-700 hover:underline">All incidents</Link>
+            <Link href="/incidents" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">All incidents <span aria-hidden="true">→</span></Link>
           </div>
           <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Filter incident reports">
-            {(Object.keys(reportQueueLabels) as ReportQueue[]).map((queue) => <button key={queue} type="button" aria-pressed={reportQueue === queue} onClick={() => setReportQueue(queue)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${reportQueue === queue ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"}`}>{reportQueueLabels[queue]} <span className="ml-1 opacity-75">{loading ? "…" : reportCounts[queue]}</span></button>)}
+            {(Object.keys(reportQueueLabels) as ReportQueue[]).map((queue) => <button key={queue} type="button" aria-pressed={reportQueue === queue} onClick={() => setReportQueue(queue)} className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold ${reportQueue === queue ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"}`}>
+              <span>{reportQueueLabels[queue]}</span>
+              {loading
+                ? <span aria-hidden="true" className="h-3.5 w-5 animate-pulse rounded-full bg-current opacity-20" />
+                : <span className={`rounded-full px-1.5 py-0.5 leading-none ${reportQueue === queue ? "bg-white/20" : "bg-slate-100"}`}>{reportCounts[queue]}</span>}
+            </button>)}
           </div>
-          {loading ? <p role="status" className="card p-5 text-sm text-slate-500">Loading reports…</p>
+          {loading ? <div role="status" aria-label="Loading reports" className="space-y-3">
+            {[0, 1, 2].map((item) => <article key={item} className="card animate-pulse p-4">
+              <div className="flex items-start justify-between gap-3"><div className="min-w-0 flex-1 space-y-2"><div className="h-4 w-36 rounded bg-slate-200" /><div className="h-3 w-full rounded bg-slate-100" /><div className="h-3 w-2/3 rounded bg-slate-100" /><div className="h-3 w-28 rounded bg-slate-100" /></div><div className="h-5 w-20 shrink-0 rounded-full bg-slate-100" /></div>
+            </article>)}
+          </div>
             : !error && queuedReports.length === 0 ? <p className="card p-5 text-sm text-slate-500">No {reportQueue === "all" ? "incident reports" : reportQueueLabels[reportQueue].toLowerCase() + " reports"} in the recent feed.</p>
               : !error && <div className="space-y-3">{queuedReports.slice(0, 5).map((report) => <article key={report.id} className="card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -125,9 +134,11 @@ export default function OfficialDashboard() {
 
         <aside className="space-y-6">
           <section>
-            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Shelter availability</h2><Link href="/official/shelters" className="text-sm font-semibold text-blue-700 hover:underline">View all</Link></div>
+            <div className="mb-3 flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Shelter availability</h2><Link href="/official/shelters" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">View all <span aria-hidden="true">→</span></Link></div>
             <div className="card space-y-4 p-5">
-              {loading ? <p role="status" className="text-sm text-slate-500">Loading shelters…</p>
+              {loading ? <div role="status" aria-label="Loading shelters" className="animate-pulse space-y-4">
+                {[0, 1, 2, 3].map((item) => <div key={item} className="space-y-2"><div className="flex justify-between gap-3"><div className="h-4 w-32 rounded bg-slate-200" /><div className="h-4 w-16 rounded bg-slate-100" /></div><div className="h-2 rounded-full bg-slate-100" /></div>)}
+              </div>
                 : shelters.length === 0 ? <p className="text-sm text-slate-500">No shelters are registered.</p>
                   : shelters.filter((shelter) => shelter.status === "open").slice(0, 4).map((shelter) => <div key={shelter.id}>
                     <div className="flex justify-between gap-3 text-sm"><span className="truncate text-slate-700">{shelter.name}</span><span className="shrink-0 font-semibold text-emerald-700">{shelter.available_percentage}% free</span></div>
@@ -138,9 +149,11 @@ export default function OfficialDashboard() {
           </section>
 
           <section>
-            <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Latest alerts</h2><Link href="/approvals" className="text-sm font-semibold text-blue-700 hover:underline">Review plans</Link></div>
+            <div className="mb-3 flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Latest alerts</h2><Link href="/approvals" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">Review plans <span aria-hidden="true">→</span></Link></div>
             <div className="card divide-y divide-slate-100 p-4">
-              {loading ? <p className="text-sm text-slate-500">Loading alerts…</p>
+              {loading ? <div role="status" aria-label="Loading alerts" className="animate-pulse divide-y divide-slate-100">
+                {[0, 1, 2].map((item) => <article key={item} className="space-y-2 py-3 first:pt-0 last:pb-0"><div className="flex items-center gap-2"><div className="h-5 w-20 rounded-full bg-slate-100" /><div className="h-3 w-24 rounded bg-slate-100" /></div><div className="h-3 w-full rounded bg-slate-200" /><div className="h-3 w-3/4 rounded bg-slate-100" /></article>)}
+              </div>
                   : activeAlertRows.length === 0 ? <p className="text-sm text-slate-500">No active safety alerts.</p>
                   : activeAlertRows.slice(0, 4).map((alert) => <article key={alert.id} className="py-3 first:pt-0 last:pb-0">
                     <p className="flex items-center gap-2 text-sm font-medium capitalize text-slate-800"><span className={`badge ${alert.type === "evacuation" ? "badge-danger" : alert.type === "warning" ? "badge-warning" : "badge-info"}`}>{alert.type.replace(/_/g, " ")}</span>{alert.sent_at ? <time className="text-xs font-normal text-slate-500">{new Date(alert.sent_at).toLocaleString()}</time> : null}</p><p className="mt-2 text-sm text-slate-600">{alert.message}</p>
@@ -151,7 +164,7 @@ export default function OfficialDashboard() {
       </div>
 
       <section>
-        <div className="mb-3 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Field officer work reports</h2><p className="mt-1 text-sm text-slate-500">Recent completion updates submitted from the field.</p></div><Link href="/field-officers" className="text-sm font-semibold text-blue-700 hover:underline">Field officer assignments →</Link></div>
+        <div className="mb-3 flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Field officer work reports</h2><p className="mt-1 text-sm text-slate-500">Recent completion updates submitted from the field.</p></div><Link href="/field-officers" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">Field officer assignments <span aria-hidden="true">→</span></Link></div>
         {officerReportsUnavailable && <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Officer report data is unavailable because the backend has not loaded the latest routes. Restart the backend service, then refresh.</p>}
         {loading ? <p role="status" className="card p-5 text-sm text-slate-500">Loading officer reports…</p> : officerTasks.length === 0 ? <p className="card p-5 text-sm text-slate-500">No field officer completion reports yet.</p> : <div className="grid gap-3 xl:grid-cols-2">{officerTasks.slice(0, 4).map((task) => <article key={task.id} className="card p-4">
           <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{task.assignee_name || "Field officer"}</h3><p className="mt-1 text-sm text-slate-600">{task.message}</p><p className="mt-1 text-xs text-slate-500">Incident {task.incident_id || "unavailable"}{task.completed_at ? ` · ${new Date(task.completed_at).toLocaleString()}` : ""}</p></div><span className={`badge ${task.completion_acknowledged_at ? "badge-success" : "badge-warning"}`}>{task.completion_acknowledged_at ? "Acknowledged" : "Needs review"}</span></div>
