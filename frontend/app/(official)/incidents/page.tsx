@@ -21,6 +21,7 @@ export default function IncidentsPage() {
   const [queue, setQueue] = useState<Queue>("needs_analysis");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [focusReportId, setFocusReportId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyReport, setBusyReport] = useState<string | null>(null);
@@ -42,6 +43,10 @@ export default function IncidentsPage() {
 
   useEffect(() => { void loadData(); }, [loadData]);
 
+  useEffect(() => {
+    setFocusReportId(new URLSearchParams(window.location.search).get("report"));
+  }, []);
+
   const latestPlanByReport = useMemo(() => {
     const byReport = new Map<string, ResponsePlanSummary>();
     for (const plan of plans) {
@@ -58,6 +63,7 @@ export default function IncidentsPage() {
   const visibleReports = useMemo(() => {
     const query = search.trim().toLowerCase();
     return reports.filter((report) => {
+      if (focusReportId) return report.id === focusReportId;
       const analyzed = latestPlanByReport.has(report.id);
       if (queue === "needs_analysis" && analyzed) return false;
       if (queue === "analyzed" && !analyzed) return false;
@@ -65,7 +71,7 @@ export default function IncidentsPage() {
       return [report.type, report.description, report.id, statusLabel[report.status]]
         .some((value) => value?.toLowerCase().includes(query));
     });
-  }, [reports, latestPlanByReport, queue, search]);
+  }, [reports, latestPlanByReport, queue, search, focusReportId]);
 
   const totalPages = Math.max(1, Math.ceil(visibleReports.length / pageSize));
   const pageReports = visibleReports.slice((page - 1) * pageSize, page * pageSize);
@@ -147,7 +153,7 @@ export default function IncidentsPage() {
                 {busyReport === report.id ? "Analyzing…" : plan ? "Re-analyze" : "Analyze"}
               </button>
             </div>
-            <details className="mt-3 border-t border-slate-100 pt-3">
+            <details open={report.id === focusReportId} className="mt-3 border-t border-slate-100 pt-3">
               <summary className="cursor-pointer text-sm font-semibold text-slate-700">Report details and evidence</summary>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{report.description}</p>
               {report.image_url && (report.image_url.startsWith("/api/media/")
