@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BrandMark, Waves } from "@/components/Brand";
@@ -42,6 +42,8 @@ export default function PublicPage() {
   const [directions, setDirections] = useState<DrivingDirections | null>(null);
   const [routeShelterId, setRouteShelterId] = useState<string | null>(null);
   const [routeMessage, setRouteMessage] = useState("");
+  const [mapReady, setMapReady] = useState(false);
+  const mapSectionRef = useRef<HTMLElement>(null);
   const navigation = useNavigation(directions, alerts);
   const activeDirections = navigation.route;
 
@@ -57,6 +59,25 @@ export default function PublicPage() {
   };
 
   useEffect(() => { void refresh(); }, []);
+
+  useEffect(() => {
+    const section = mapSectionRef.current;
+    if (!section) return;
+    if (!("IntersectionObserver" in window)) {
+      setMapReady(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setMapReady(true);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   const getLocation = () => {
     if (!navigator.geolocation) { setReportMessage("Location is not available. Enter coordinates below."); return; }
@@ -144,9 +165,9 @@ export default function PublicPage() {
           </article>)}</div>
         </section>
 
-        <section aria-labelledby="map-heading">
+        <section ref={mapSectionRef} aria-labelledby="map-heading">
           <div className="mb-3"><h2 id="map-heading" className="font-display text-xl font-bold">Safety map</h2><p className="mt-1 text-sm text-slate-500">Shelters and alert locations. Select a shelter marker for availability details.</p></div>
-          <div className="card h-[50vh] min-h-[320px] overflow-hidden p-2"><ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} /></div>
+          <div className="card h-[50vh] min-h-[320px] overflow-hidden p-2">{mapReady ? <ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} /> : <div role="status" className="flex h-full min-h-[320px] items-center justify-center text-sm text-slate-500">The safety map will load when you reach it.</div>}</div>
           {routeMessage && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{routeMessage}</p>}
           {activeDirections && <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-4"><h3 className="font-semibold text-sky-950">Suggested route · {activeDirections.distance_km} km · about {activeDirections.duration_min} min</h3><p className="mt-1 text-sm text-sky-900">Where alternatives are available, this route prefers roads farther from currently mapped evacuation and warning alerts. Alerts may be missing or outdated, and roads can change; this route cannot guarantee safety. Check alerts and follow local authorities. If accurate GPS places you over 150 m off route twice, up to three reroutes may send your current location to OSRM.</p>{routeAlert && <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">Caution: a mapped {routeAlert.type.replace(/_/g, " ")} alert is close to this route. Check its details before travelling.</p>}<div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" onClick={navigation.active ? navigation.stop : navigation.start} className={`rounded-lg px-4 py-2.5 text-sm font-bold text-white ${navigation.active ? "bg-slate-700 hover:bg-slate-800" : "bg-emerald-700 hover:bg-emerald-800"}`}>{navigation.active ? "Stop navigation" : "Start navigation"}</button>{navigation.active && <span className="text-sm font-semibold text-emerald-800">Navigation active · keep this page open</span>}</div>{navigation.rerouting && <p role="status" className="mt-2 text-sm font-semibold text-blue-900">Off route · recalculating from your current location…</p>}{navigation.rerouteNotice && <p role="status" className="mt-2 text-sm text-emerald-900">{navigation.rerouteNotice}</p>}{navigation.error && <p role="status" className="mt-2 text-sm text-amber-900">{navigation.error}</p>}{navigation.active && nextRouteInstruction(activeDirections, navigation.position) && <p aria-live="polite" className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 font-semibold text-blue-950">Next: {nextRouteInstruction(activeDirections, navigation.position)?.instruction}</p>}{activeDirections.steps.length > 0 && <ol className="mt-3 max-h-56 list-decimal space-y-1 overflow-auto pl-5 text-sm text-slate-800">{activeDirections.steps.map((step, index) => <li key={`${index}-${step.instruction}`} aria-current={navigation.active && nextRouteInstruction(activeDirections, navigation.position) === step ? "step" : undefined}>{step.instruction} <span className="text-slate-500">({step.distance_km} km)</span></li>)}</ol>}</div>}
           <p className="mt-2 text-xs text-slate-500">Map data © OpenStreetMap contributors. Map tiles need an internet connection.</p>
