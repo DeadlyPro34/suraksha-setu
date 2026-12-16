@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0E2A3B">
+  <title>Emergency safety guide — Suraksha Setu</title>
+  <style>
+    :root{font-family:Arial,"Noto Sans",sans-serif;color:#10222e;background:#f2f6f7}*{box-sizing:border-box}body{margin:0;padding:1rem;line-height:1.55}.wrap{max-width:46rem;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:1rem}.brand{font-weight:700;color:#0e2a3b}.button{display:inline-flex;padding:.65rem .9rem;border:1px solid #b5c6ce;border-radius:.65rem;color:#0e2a3b;text-decoration:none;font-weight:700;background:white}.hero,.card{background:white;border:1px solid #dce5e9;border-radius:1rem;padding:1rem;margin-top:1rem}.hero{background:#0e2a3b;color:white}.hero p{color:#d9ecf1}.call{display:inline-flex;margin-top:.4rem;padding:.75rem 1rem;border-radius:.7rem;background:#f2a007;color:#10222e;font-weight:800;text-decoration:none}.card h2{margin:.1rem 0 .5rem;font-size:1.15rem}.card p,.card ul{margin:.35rem 0}.alert{border-left:4px solid #c8321e}.quiet{color:#4a5f6c;font-size:.9rem}.source{margin-top:1rem;font-size:.85rem}.source a{color:#185369}.state{padding:.75rem;border-radius:.65rem;background:#eef6f8;margin-top:1rem}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><a class="brand" href="/public">Suraksha Setu</a><div><label for="language" class="quiet">Language </label><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option></select> <a class="button" id="back" href="/public">Back to live information</a></div></div>
+    <section class="hero">
+      <h1 id="title">Emergency safety guide</h1>
+      <p id="intro">Basic steps while you seek current instructions from local emergency authorities.</p>
+      <a class="call" id="call" href="tel:112">Call 112</a>
+    </section>
+    <p id="connection" class="state" role="status"></p>
+    <section class="card alert"><h2 id="dangerTitle">If you are in immediate danger</h2><ul>
+      <li id="danger1">Call 112 when you can safely do so.</li>
+      <li id="danger2">Follow evacuation instructions from local authorities. Do not wait for this guide if officials direct you to move.</li>
+      <li id="danger3">Do not walk or drive through floodwater. Stay away from fallen power lines and damaged buildings.</li>
+    </ul></section>
+    <section class="card"><h2 id="prepareTitle">Prepare to leave, if it is safe</h2><ul>
+      <li id="prepare1">Take essential medicines, drinking water, a charged phone and power bank, a flashlight, and important documents in a waterproof bag.</li>
+      <li id="prepare2">Use official alerts and local authorities for current routes and shelter instructions. Conditions can change quickly.</li>
+      <li id="prepare3">If mobile data is unavailable, use local official announcements or radio where available.</li>
+    </ul></section>
+    <section class="card"><h2 id="aboutTitle">About this guide</h2><p id="about">This is basic preparedness information, not a live warning or a substitute for emergency services. Follow current directions from local authorities.</p><p class="quiet">Last reviewed: 17 December 2026 · Source: NDMA SACHET Dos and Don’ts</p></section>
+    <p class="source"><a id="source" href="https://sachet.ndma.gov.in/DosDont">Read current NDMA SACHET guidance when you are online</a></p>
+  </main>
+  <script>
+    const copy = {
+      en: { back: "Back to live information", title: "Emergency safety guide", intro: "Basic steps while you seek current instructions from local emergency authorities.", call: "Call 112", online: "This guide is saved for offline use. Live alerts and shelter availability may need internet access.", offline: "You are viewing the saved safety guide. Live alerts and shelter availability are not updated.", dangerTitle: "If you are in immediate danger", danger1: "Call 112 when you can safely do so.", danger2: "Follow evacuation instructions from local authorities. Do not wait for this guide if officials direct you to move.", danger3: "Do not walk or drive through floodwater. Stay away from fallen power lines and damaged buildings.", prepareTitle: "Prepare to leave, if it is safe", prepare1: "Take essential medicines, drinking water, a charged phone and power bank, a flashlight, and important documents in a waterproof bag.", prepare2: "Use official alerts and local authorities for current routes and shelter instructions. Conditions can change quickly.", prepare3: "If mobile data is unavailable, use local official announcements or radio where available.", aboutTitle: "About this guide", about: "This is basic preparedness information, not a live warning or a substitute for emergency services. Follow current directions from local authorities.", source: "Read current NDMA SACHET guidance when you are online" },
+      hi: { back: "लाइव जानकारी पर वापस जाएँ", title: "आपातकालीन सुरक्षा मार्गदर्शिका", intro: "स्थानीय आपातकालीन अधिकारियों के वर्तमान निर्देश लेते समय अपनाए जाने वाले बुनियादी कदम।", call: "112 पर कॉल करें", online: "यह मार्गदर्शिका ऑफ़लाइन उपयोग के लिए सहेजी गई है। लाइव चेतावनियों और आश्रय की उपलब्धता के लिए इंटरनेट ज़रूरी हो सकता है।", offline: "आप सहेजी गई सुरक्षा मार्गदर्शिका देख रहे हैं। लाइव चेतावनियाँ और आश्रय की उपलब्धता अपडेट नहीं हैं।", dangerTitle: "यदि आप तुरंत खतरे में हैं", danger1: "जब सुरक्षित रूप से संभव हो तो 112 पर कॉल करें।", danger2: "स्थानीय अधिकारियों के निकासी निर्देशों का पालन करें। अधिकारी निकलने को कहें तो इस मार्गदर्शिका का इंतज़ार न करें।", danger3: "बाढ़ के पानी में न चलें और न वाहन चलाएँ। गिरे बिजली के तारों और क्षतिग्रस्त इमारतों से दूर रहें।", prepareTitle: "सुरक्षित हो तो निकलने की तैयारी करें", prepare1: "ज़रूरी दवाएँ, पीने का पानी, चार्ज फ़ोन और पावर बैंक, टॉर्च और महत्वपूर्ण दस्तावेज़ वाटरप्रूफ बैग में लें।", prepare2: "वर्तमान रास्तों और आश्रय निर्देशों के लिए आधिकारिक चेतावनियों और स्थानीय अधिकारियों का पालन करें। हालात जल्दी बदल सकते हैं।", prepare3: "मोबाइल डेटा न हो तो उपलब्ध होने पर स्थानीय आधिकारिक घोषणाएँ या रेडियो सुनें।", aboutTitle: "इस मार्गदर्शिका के बारे में", about: "यह बुनियादी तैयारी की जानकारी है, लाइव चेतावनी या आपातकालीन सेवाओं का विकल्प नहीं। स्थानीय अधिकारियों के वर्तमान निर्देशों का पालन करें।", source: "ऑनलाइन होने पर NDMA SACHET के वर्तमान निर्देश पढ़ें" },
+      gu: { back: "હાલની માહિતી પર પાછા જાઓ", title: "કટોકટી સુરક્ષા માર્ગદર્શિકા", intro: "સ્થાનિક કટોકટી અધિકારીઓની હાલની સૂચનાઓ મેળવતાં પહેલાંનાં મૂળભૂત પગલાં.", call: "112 પર કૉલ કરો", online: "આ માર્ગદર્શિકા ઑફલાઇન ઉપયોગ માટે સાચવેલી છે. હાલની ચેતવણીઓ અને આશ્રયની ઉપલબ્ધતા માટે ઇન્ટરનેટ જરૂરી હોઈ શકે છે.", offline: "તમે સાચવેલી સુરક્ષા માર્ગદર્શિકા જોઈ રહ્યા છો. હાલની ચેતવણીઓ અને આશ્રયની ઉપલબ્ધતા અપડેટ નથી.", dangerTitle: "જો તમે તાત્કાલિક જોખમમાં હો", danger1: "સુરક્ષિત રીતે શક્ય હોય ત્યારે 112 પર કૉલ કરો.", danger2: "સ્થાનિક અધિકારીઓની સ્થળાંતરની સૂચનાઓનું પાલન કરો. અધિકારીઓ સ્થળ છોડવાનું કહે તો આ માર્ગદર્શિકાની રાહ ન જુઓ.", danger3: "પૂરના પાણીમાં ચાલશો કે વાહન ચલાવશો નહીં. પડેલા વીજતાર અને ક્ષતિગ્રસ્ત ઇમારતોથી દૂર રહો.", prepareTitle: "સુરક્ષિત હોય તો નીકળવાની તૈયારી કરો", prepare1: "જરૂરી દવાઓ, પીવાનું પાણી, ચાર્જ થયેલો ફોન અને પાવર બેંક, ટોર્ચ તથા મહત્વના દસ્તાવેજો વોટરપ્રૂફ થેલીમાં લો.", prepare2: "હાલના રસ્તા અને આશ્રયસ્થાનની સૂચનાઓ માટે સત્તાવાર ચેતવણીઓ અને સ્થાનિક અધિકારીઓને અનુસરો. પરિસ્થિતિ ઝડપથી બદલાઈ શકે છે.", prepare3: "મોબાઇલ ડેટા ન હોય તો જ્યાં ઉપલબ્ધ હોય ત્યાં સ્થાનિક સત્તાવાર જાહેરાતો અથવા રેડિયોનો ઉપયોગ કરો.", aboutTitle: "આ માર્ગદર્શિકા વિશે", about: "આ મૂળભૂત તૈયારીની માહિતી છે, જીવંત ચેતવણી કે કટોકટી સેવાઓનો વિકલ્પ નથી. સ્થાનિક અધિકારીઓની હાલની સૂચનાઓનું પાલન કરો.", source: "ઓનલાઇન હો ત્યારે NDMA SACHETની હાલની સૂચનાઓ વાંચો" }
+    };
+    const ids = Object.keys(copy.en).filter((key) => document.getElementById(key));
+    const selector = document.getElementById("language");
+    function setLanguage(language) {
+      const lang = copy[language] ? language : "en";
+      document.documentElement.lang = lang;
+      selector.value = lang;
+      ids.forEach((id) => { document.getElementById(id).textContent = copy[lang][id]; });
+      document.getElementById("connection").textContent = navigator.onLine ? copy[lang].online : copy[lang].offline;
+      try { localStorage.setItem("suraksha-language", lang); } catch {}
+    }
+    selector.addEventListener("change", () => setLanguage(selector.value));
+    let savedLanguage = "en";
+    try { savedLanguage = localStorage.getItem("suraksha-language") || "en"; } catch {}
+    setLanguage(savedLanguage);
+  </script>
+</body>
+</html>

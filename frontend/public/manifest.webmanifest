@@ -1,0 +1,13 @@
+{
+  "name": "Suraksha Setu — Disaster Response",
+  "short_name": "Suraksha Setu",
+  "description": "Emergency alerts, shelters, and safety information.",
+  "start_url": "/public",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F2F6F7",
+  "theme_color": "#0E2A3B",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

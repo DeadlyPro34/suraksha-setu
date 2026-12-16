@@ -10,6 +10,8 @@ import { getDrivingDirections, getPublicAlerts, getPublicShelters, submitPublicR
 import { Alert, DrivingDirections, Report, Shelter } from "@/lib/types";
 import { useNavigation } from "@/lib/useNavigation";
 import { nextRouteInstruction } from "@/lib/route-guidance";
+import { LanguagePicker, useLanguage } from "@/lib/language";
+import { readDataSaverPreference, saveDataSaverPreference } from "@/lib/dataSaver";
 
 const ResponseMap = dynamic(() => import("@/components/ResponseMap").then((m) => m.ResponseMap), {
   ssr: false,
@@ -24,6 +26,7 @@ const severity: Record<Alert["type"], string> = {
 };
 
 export default function PublicPage() {
+  const { t } = useLanguage();
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [shelters, setShelters] = useState<Shelter[]>([]);
   const [alertsError, setAlertsError] = useState("");
@@ -43,6 +46,8 @@ export default function PublicPage() {
   const [routeShelterId, setRouteShelterId] = useState<string | null>(null);
   const [routeMessage, setRouteMessage] = useState("");
   const [mapReady, setMapReady] = useState(false);
+  const [dataSaverEnabled, setDataSaverEnabled] = useState(false);
+  const [loadMapManually, setLoadMapManually] = useState(false);
   const mapSectionRef = useRef<HTMLElement>(null);
   const navigation = useNavigation(directions, alerts);
   const activeDirections = navigation.route;
@@ -61,6 +66,10 @@ export default function PublicPage() {
   useEffect(() => { void refresh(); }, []);
 
   useEffect(() => {
+    const savedSetting = readDataSaverPreference();
+    setDataSaverEnabled(savedSetting);
+    if (savedSetting) return;
+
     const section = mapSectionRef.current;
     if (!section) return;
     if (!("IntersectionObserver" in window)) {
@@ -78,6 +87,14 @@ export default function PublicPage() {
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
+
+  const toggleDataSaver = () => {
+    const nextValue = !dataSaverEnabled;
+    setDataSaverEnabled(nextValue);
+    saveDataSaverPreference(nextValue);
+    if (nextValue) setLoadMapManually(false);
+    else setMapReady(true);
+  };
 
   const getLocation = () => {
     if (!navigator.geolocation) { setReportMessage("Location is not available. Enter coordinates below."); return; }
@@ -132,16 +149,18 @@ export default function PublicPage() {
           <p className="text-sm font-semibold uppercase tracking-wide text-blue-100">Public safety dashboard</p>
           <h1 className="mt-2 max-w-3xl font-display text-3xl font-extrabold leading-tight sm:text-5xl">Get help. Find safety. Share what’s happening.</h1>
           <p className="mt-4 max-w-2xl text-blue-100">Current alerts and shelter information from Suraksha Setu. In immediate danger, call emergency services.</p>
+          <div className="mt-4"><LanguagePicker className="text-blue-100" /></div>
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <a href="tel:112" className="inline-flex rounded-xl bg-saffron px-6 py-3 font-bold text-ink hover:brightness-105">Call 112</a>
-            <a href="#report-incident" className="inline-flex rounded-xl border border-white/40 px-6 py-3 font-bold text-white hover:bg-white/10">Report an incident</a>
+            <a href="tel:112" className="inline-flex rounded-xl bg-saffron px-6 py-3 font-bold text-ink hover:brightness-105">{t("call112")}</a>
+            <a href="#report-incident" className="inline-flex rounded-xl border border-white/40 px-6 py-3 font-bold text-white hover:bg-white/10">{t("reportIncident")}</a>
+            <Link href="/safety-guide.html" className="text-sm font-semibold text-blue-100 underline underline-offset-4 hover:text-white">{t("offlineSafetyGuide")}</Link>
             <span className="text-sm text-blue-100">India emergency number</span>
           </div>
         </div><Waves />
       </header>
 
-      <div className="mx-auto max-w-6xl space-y-9 px-4 py-8">
-        <section aria-labelledby="status-heading">
+      <div className="mx-auto max-w-6xl space-y-9 px-4 py-8 pb-24 sm:pb-8">
+        <section aria-labelledby="status-heading" className="scroll-mt-4">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div><h2 id="status-heading" className="font-display text-xl font-bold">Situation now</h2><p className="mt-1 text-sm text-slate-500">{updatedAt ? `Updated ${updatedAt.toLocaleTimeString()}` : "Loading latest information…"}</p></div>
             <button onClick={() => void refresh()} disabled={loading} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50">{loading ? "Refreshing…" : "Refresh"}</button>
@@ -155,7 +174,7 @@ export default function PublicPage() {
 
         <WeatherWatch />
 
-        <section aria-labelledby="alerts-heading">
+        <section aria-labelledby="alerts-heading" className="scroll-mt-4">
           <h2 id="alerts-heading" className="mb-3 font-display text-xl font-bold">Safety alerts</h2>
           {alertsError && <div role="status" className="card p-4 text-amber-900">{alertsError}</div>}
           {!alertsError && !loading && alerts.length === 0 && <div className="card p-4 text-slate-600">No alerts have been published. Keep following local authority guidance.</div>}
@@ -165,15 +184,15 @@ export default function PublicPage() {
           </article>)}</div>
         </section>
 
-        <section ref={mapSectionRef} aria-labelledby="map-heading">
-          <div className="mb-3"><h2 id="map-heading" className="font-display text-xl font-bold">Safety map</h2><p className="mt-1 text-sm text-slate-500">Shelters and alert locations. Select a shelter marker for availability details.</p></div>
-          <div className="card h-[50vh] min-h-[320px] overflow-hidden p-2">{mapReady ? <ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} /> : <div role="status" className="flex h-full min-h-[320px] items-center justify-center text-sm text-slate-500">The safety map will load when you reach it.</div>}</div>
+        <section ref={mapSectionRef} aria-labelledby="map-heading" className="scroll-mt-4">
+          <div className="mb-3 flex flex-wrap items-end justify-between gap-2"><div><h2 id="map-heading" className="font-display text-xl font-bold">Safety map</h2><p className="mt-1 text-sm text-slate-500">Shelters and alert locations. Select a shelter marker for availability details.</p></div><button type="button" onClick={toggleDataSaver} aria-pressed={dataSaverEnabled} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{dataSaverEnabled ? t("dataSaverOn") : t("saveData")}</button></div>
+          <div className="card h-[50vh] min-h-[320px] overflow-hidden p-2">{dataSaverEnabled && !loadMapManually ? <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 text-center"><p className="text-sm text-slate-600">{t("mapPaused")}</p><button type="button" onClick={() => setLoadMapManually(true)} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">{t("loadMapOnce")}</button></div> : mapReady || loadMapManually ? <ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} /> : <div role="status" className="flex h-full min-h-[320px] items-center justify-center text-sm text-slate-500">{t("mapLoadsOnScroll")}</div>}</div>
           {routeMessage && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{routeMessage}</p>}
           {activeDirections && <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-4"><h3 className="font-semibold text-sky-950">Suggested route · {activeDirections.distance_km} km · about {activeDirections.duration_min} min</h3><p className="mt-1 text-sm text-sky-900">Where alternatives are available, this route prefers roads farther from currently mapped evacuation and warning alerts. Alerts may be missing or outdated, and roads can change; this route cannot guarantee safety. Check alerts and follow local authorities. If accurate GPS places you over 150 m off route twice, up to three reroutes may send your current location to OSRM.</p>{routeAlert && <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-900">Caution: a mapped {routeAlert.type.replace(/_/g, " ")} alert is close to this route. Check its details before travelling.</p>}<div className="mt-3 flex flex-wrap items-center gap-3"><button type="button" onClick={navigation.active ? navigation.stop : navigation.start} className={`rounded-lg px-4 py-2.5 text-sm font-bold text-white ${navigation.active ? "bg-slate-700 hover:bg-slate-800" : "bg-emerald-700 hover:bg-emerald-800"}`}>{navigation.active ? "Stop navigation" : "Start navigation"}</button>{navigation.active && <span className="text-sm font-semibold text-emerald-800">Navigation active · keep this page open</span>}</div>{navigation.rerouting && <p role="status" className="mt-2 text-sm font-semibold text-blue-900">Off route · recalculating from your current location…</p>}{navigation.rerouteNotice && <p role="status" className="mt-2 text-sm text-emerald-900">{navigation.rerouteNotice}</p>}{navigation.error && <p role="status" className="mt-2 text-sm text-amber-900">{navigation.error}</p>}{navigation.active && nextRouteInstruction(activeDirections, navigation.position) && <p aria-live="polite" className="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 font-semibold text-blue-950">Next: {nextRouteInstruction(activeDirections, navigation.position)?.instruction}</p>}{activeDirections.steps.length > 0 && <ol className="mt-3 max-h-56 list-decimal space-y-1 overflow-auto pl-5 text-sm text-slate-800">{activeDirections.steps.map((step, index) => <li key={`${index}-${step.instruction}`} aria-current={navigation.active && nextRouteInstruction(activeDirections, navigation.position) === step ? "step" : undefined}>{step.instruction} <span className="text-slate-500">({step.distance_km} km)</span></li>)}</ol>}</div>}
           <p className="mt-2 text-xs text-slate-500">Map data © OpenStreetMap contributors. Map tiles need an internet connection.</p>
         </section>
 
-        <section aria-labelledby="shelters-heading">
+        <section aria-labelledby="shelters-heading" className="scroll-mt-4">
           <h2 id="shelters-heading" className="mb-3 font-display text-xl font-bold">Open shelters</h2>
           {sheltersError && <div role="status" className="card p-4 text-amber-900">{sheltersError}</div>}
           {!sheltersError && !loading && openShelters.length === 0 && <div className="card p-4 text-slate-600">No open shelters are listed right now. Call 112 if you need immediate assistance.</div>}
@@ -186,7 +205,7 @@ export default function PublicPage() {
           </article>)}</div>
         </section>
 
-        <section id="report-incident" aria-labelledby="report-heading" className="card p-5 sm:p-6">
+        <section id="report-incident" aria-labelledby="report-heading" className="card scroll-mt-4 p-5 sm:p-6">
           <h2 id="report-heading" className="font-display text-xl font-bold">Report an incident</h2>
           <p className="mt-1 text-sm text-slate-600">Reports are unverified tips. Response teams review them before they are treated as confirmed incidents. For urgent rescue, call 112.</p>
           <form onSubmit={sendReport} className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -202,6 +221,16 @@ export default function PublicPage() {
 
         <footer className="pb-4 text-sm text-slate-500">For immediate danger, call 112. Follow directions from local emergency authorities. If data does not load, use official local emergency channels.</footer>
       </div>
+      <nav aria-label="Public safety navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:hidden" style={{ paddingBottom: "max(0.65rem, env(safe-area-inset-bottom))" }}>
+        <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          {[
+            { href: "#status-heading", label: t("home") },
+            { href: "#alerts-heading", label: t("alerts") },
+            { href: "#shelters-heading", label: t("shelters") },
+            { href: "#report-incident", label: t("report") },
+          ].map((item) => <li key={item.href}><a href={item.href} className="flex min-h-12 items-center justify-center rounded-lg px-1 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">{item.label}</a></li>)}
+        </ul>
+      </nav>
     </main>
   );
 }

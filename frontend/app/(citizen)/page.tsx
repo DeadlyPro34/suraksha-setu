@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { checkHealth, getCitizenAlerts, getDrivingDirections, getNearbyShelters, getMyReports, getShelters } from "@/lib/api";
@@ -11,6 +11,8 @@ import { ShelterFreshness } from "@/components/ShelterFreshness";
 import { WeatherWatch } from "@/components/WeatherWatch";
 import { useNavigation } from "@/lib/useNavigation";
 import { nextRouteInstruction } from "@/lib/route-guidance";
+import { LanguagePicker, useLanguage } from "@/lib/language";
+import { readDataSaverPreference, saveDataSaverPreference } from "@/lib/dataSaver";
 
 const ResponseMap = dynamic(() => import("@/components/ResponseMap").then((module) => module.ResponseMap), {
   ssr: false,
@@ -22,17 +24,19 @@ const Icon = ({ children }: { children: ReactNode }) => (
 );
 
 const ACTIONS = [
-  { label: "Report an incident", desc: "Add your location and what you see", href: "/report", tone: "text-alarm bg-red-50",
+  { label: "Report an incident", key: "reportIncident", desc: "Add your location and what you see", href: "/report", tone: "text-alarm bg-red-50",
     icon: <Icon><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4M12 17.2v.1" /></Icon> },
-  { label: "Find a shelter", desc: "Nearest open shelters and free beds", href: "#nearby-shelters", tone: "text-blue-700 bg-blue-50",
+  { label: "Find a shelter", key: "findShelter", desc: "Nearest open shelters and free beds", href: "#nearby-shelters", tone: "text-blue-700 bg-blue-50",
     icon: <Icon><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h13V10M10 20v-5h4v5" /></Icon> },
-  { label: "Read alerts", desc: "Warnings and evacuation notices", href: "#alerts", tone: "text-saffron-dark bg-amber-50",
+  { label: "Read alerts", key: "readAlerts", desc: "Warnings and evacuation notices", href: "#alerts", tone: "text-saffron-dark bg-amber-50",
     icon: <Icon><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 21h4" /></Icon> },
-  { label: "Open safety map", desc: "See alerts and shelters on a map", href: "#safety-map", tone: "text-emerald-700 bg-emerald-50",
+  { label: "Offline safety guide", key: "offlineSafetyGuide", desc: "Basic steps, available without internet", href: "/safety-guide.html", tone: "text-emerald-700 bg-emerald-50",
+    icon: <Icon><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" /><path d="M4 17a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10h8" /></Icon> },
+  { label: "Open safety map", key: "openSafetyMap", desc: "See alerts and shelters on a map", href: "#safety-map", tone: "text-emerald-700 bg-emerald-50",
     icon: <Icon><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Z" /><path d="M9 4v14M15 6v14" /></Icon> },
-  { label: "Call 112", desc: "Reach emergency services now", href: "tel:112", tone: "text-emerald-700 bg-emerald-50",
+  { label: "Call 112", key: "call112", desc: "Reach emergency services now", href: "tel:112", tone: "text-emerald-700 bg-emerald-50",
     icon: <Icon><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></Icon> },
-];
+] as const;
 
 const SEVERITY: Record<Alert["type"], { stripe: string; label: string }> = {
   evacuation: { stripe: "border-l-alarm", label: "Evacuate now" },
@@ -52,6 +56,7 @@ function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 }
 
 export default function CitizenHome() {
+  const { t } = useLanguage();
   const [backendUp, setBackendUp] = useState<boolean | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -69,6 +74,10 @@ export default function CitizenHome() {
   const [alertsError, setAlertsError] = useState<string | null>(null);
   const [sheltersError, setSheltersError] = useState<string | null>(null);
   const [reportsError, setReportsError] = useState<string | null>(null);
+  const [dataSaverEnabled, setDataSaverEnabled] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+  const [loadMapManually, setLoadMapManually] = useState(false);
+  const mapSectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +91,36 @@ export default function CitizenHome() {
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const savedSetting = readDataSaverPreference();
+    setDataSaverEnabled(savedSetting);
+    if (savedSetting) return;
+
+    const section = mapSectionRef.current;
+    if (!section) return;
+    if (!("IntersectionObserver" in window)) {
+      setMapReady(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setMapReady(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleDataSaver = () => {
+    const nextValue = !dataSaverEnabled;
+    setDataSaverEnabled(nextValue);
+    saveDataSaverPreference(nextValue);
+    if (nextValue) setLoadMapManually(false);
+    else setMapReady(true);
+  };
 
   const findNearbyHelp = () => {
     if (!navigator.geolocation) {
@@ -172,16 +211,17 @@ export default function CitizenHome() {
 
         <div className="max-w-5xl mx-auto px-4 pt-8 pb-10 sm:pt-14 sm:pb-16 animate-fade-in">
           <h1 className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.08] max-w-2xl">
-            Know what is happening near you. Reach safety faster.
+            {t("citizenTitle")}
           </h1>
           <p className="mt-4 text-blue-100 max-w-xl text-base sm:text-lg">
             {backendUp === false
               ? "We can't reach live records right now. If you are in danger, call 112."
-              : "Alerts, open shelters and citizen reports from your area, in one place."}
+              : t("citizenIntro")}
           </p>
+          <div className="mt-4"><LanguagePicker className="text-blue-100" /></div>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/report" className="px-5 py-3 rounded-xl bg-saffron text-ink font-bold hover:brightness-105">Report an incident</Link>
-            <a href="tel:112" className="px-5 py-3 rounded-xl border border-white/40 font-semibold hover:bg-white/10">Call 112</a>
+            <Link href="/report" className="px-5 py-3 rounded-xl bg-saffron text-ink font-bold hover:brightness-105">{t("reportIncident")}</Link>
+            <a href="tel:112" className="px-5 py-3 rounded-xl border border-white/40 font-semibold hover:bg-white/10">{t("call112")}</a>
           </div>
           <dl className="mt-8 grid grid-cols-3 max-w-xl rounded-xl bg-white/10 divide-x divide-white/15">
             {stats.map((s) => (
@@ -204,7 +244,7 @@ export default function CitizenHome() {
               <Link key={a.label} href={a.href} className="card card-interactive p-4 flex sm:block items-center gap-4">
                 <span className={`inline-flex items-center justify-center w-11 h-11 rounded-lg shrink-0 ${a.tone}`}>{a.icon}</span>
                 <span className="block sm:mt-3">
-                  <span className="block font-semibold text-slate-900">{a.label}</span>
+                  <span className="block font-semibold text-slate-900">{t(a.key)}</span>
                   <span className="block text-sm text-slate-500 mt-0.5">{a.desc}</span>
                 </span>
               </Link>
@@ -243,15 +283,16 @@ export default function CitizenHome() {
           </div>
         </section>
 
-        <section id="safety-map" aria-labelledby="safety-map-h" className="scroll-mt-4">
+        <section ref={mapSectionRef} id="safety-map" aria-labelledby="safety-map-h" className="scroll-mt-4">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <div><h2 id="safety-map-h" className="font-display text-xl font-bold">Safety map</h2><p className="mt-1 text-sm text-slate-500">Active alerts and registered shelters near their actual locations.</p></div>
+            <button type="button" onClick={toggleDataSaver} aria-pressed={dataSaverEnabled} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{dataSaverEnabled ? "Data saver on" : "Save data"}</button>
             <span className="text-xs text-slate-500">Tap a marker for details</span>
           </div>
           {routeShelterId && <p role="status" className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">Calculating route to {prioritizedNearbyShelters.find((shelter) => shelter.id === routeShelterId)?.name || "shelter"}…</p>}
           <div className="card overflow-hidden p-2 sm:p-3">
             <div className="h-[50vh] min-h-[360px] overflow-hidden rounded-xl">
-              <ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} />
+              {dataSaverEnabled && !loadMapManually ? <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-3 rounded-xl bg-slate-50 p-4 text-center"><p className="text-sm text-slate-600">Map tiles are paused to save data.</p><button type="button" onClick={() => setLoadMapManually(true)} className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">Load map once</button></div> : mapReady || loadMapManually ? <ResponseMap alerts={alerts} shelters={shelters} showAlerts showShelters routeCoordinates={activeDirections?.coordinates.map(([lon, lat]) => [lat, lon] as [number, number])} currentPosition={navigation.position ? [navigation.position.lat, navigation.position.lon] : null} followPosition={navigation.active} /> : <div role="status" className="flex h-full min-h-[360px] items-center justify-center rounded-xl bg-slate-100 text-sm text-slate-500">Map loads when you reach this section.</div>}
             </div>
             <p className="px-2 pb-1 pt-2 text-xs text-slate-500">Map data © OpenStreetMap contributors · {alerts.filter((alert) => alert.lat != null).length} mapped alerts · {shelters.length} shelters</p>
           </div>
