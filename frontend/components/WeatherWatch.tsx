@@ -18,8 +18,8 @@ export function WeatherWatch({ location }: { location?: { lat: number; lon: numb
     setError("");
     try {
       setWeather(await getWeather(point.lat, point.lon));
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Weather information is temporarily unavailable.");
+    } catch {
+      setError("Weather information is temporarily unavailable. Please try again later.");
     } finally {
       setLoading(false);
     }

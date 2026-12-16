@@ -113,6 +113,7 @@ export default function PublicPage() {
           <p className="mt-4 max-w-2xl text-blue-100">Current alerts and shelter information from Suraksha Setu. In immediate danger, call emergency services.</p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <a href="tel:112" className="inline-flex rounded-xl bg-saffron px-6 py-3 font-bold text-ink hover:brightness-105">Call 112</a>
+            <a href="#report-incident" className="inline-flex rounded-xl border border-white/40 px-6 py-3 font-bold text-white hover:bg-white/10">Report an incident</a>
             <span className="text-sm text-blue-100">India emergency number</span>
           </div>
         </div><Waves />
@@ -164,7 +165,7 @@ export default function PublicPage() {
           </article>)}</div>
         </section>
 
-        <section aria-labelledby="report-heading" className="card p-5 sm:p-6">
+        <section id="report-incident" aria-labelledby="report-heading" className="card p-5 sm:p-6">
           <h2 id="report-heading" className="font-display text-xl font-bold">Report an incident</h2>
           <p className="mt-1 text-sm text-slate-600">Reports are unverified tips. Response teams review them before they are treated as confirmed incidents. For urgent rescue, call 112.</p>
           <form onSubmit={sendReport} className="mt-5 grid gap-4 sm:grid-cols-2">
