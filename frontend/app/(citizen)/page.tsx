@@ -4,6 +4,7 @@ import { useState, useEffect, ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { checkHealth, getCitizenAlerts, getDrivingDirections, getNearbyShelters, getMyReports, getShelters } from "@/lib/api";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 import { Alert, DrivingDirections, NearbyShelter, Report, Shelter } from "@/lib/types";
 import { BrandMark, Waves } from "@/components/Brand";
 import { ShelterFreshness } from "@/components/ShelterFreshness";
@@ -307,7 +308,7 @@ export default function CitizenHome() {
               <article key={report.id} className="card p-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="font-semibold text-slate-900 capitalize">{report.type.replace(/_/g, " ")}</h3>
-                  <p className="text-slate-600 mt-0.5">{report.description}</p>
+                  <p className="text-slate-600 mt-0.5">{displayEmergencyCopy(report.description)}</p>
                   <p className="text-xs text-slate-500 mt-1.5">{report.lat.toFixed(4)}, {report.lon.toFixed(4)} — {new Date(report.created_at).toLocaleString()}</p>
                 </div>
                 <span className={`badge shrink-0 ${report.status === "verified" ? "badge-success" : report.status === "rejected" ? "badge-danger" : "badge-warning"}`}>

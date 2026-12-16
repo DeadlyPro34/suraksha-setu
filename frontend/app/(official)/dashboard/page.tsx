@@ -3,20 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { acknowledgeDispatchCompletion, getAlerts, getFieldOfficerTasks, getReports, getShelters } from "@/lib/api";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 import { Alert, Dispatch, Report, Shelter } from "@/lib/types";
 
 type ReportQueue = "all" | "pending_verification" | "verified" | "rejected";
-
-const dashboardCopyOverrides: Record<string, string> = {
-  "high rising water ,wehicles stucked": "Rapidly rising water, vehicles stuck",
-  "Road block": "No additional details provided",
-  "ALl good": "All clear: Task resolved",
-  "Jobs done all the task completed and all good.": "All tasks completed successfully.",
-};
-
-function dashboardCopy(value: string | null | undefined) {
-  return value ? dashboardCopyOverrides[value] ?? value : value;
-}
 
 const statusClass: Record<string, string> = {
   pending_verification: "badge-warning",
@@ -137,7 +127,7 @@ export default function OfficialDashboard() {
             : !error && queuedReports.length === 0 ? <p className="card p-5 text-sm text-slate-500">No {reportQueue === "all" ? "incident reports" : reportQueueLabels[reportQueue].toLowerCase() + " reports"} in the recent feed.</p>
               : !error && <div className="space-y-3">{queuedReports.slice(0, 5).map((report) => <article key={report.id} className="card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1"><h3 className="font-semibold capitalize text-slate-900">{report.type.replace(/_/g, " ")} report</h3><p className="mt-1 line-clamp-2 text-sm text-slate-600">{dashboardCopy(report.description)}</p><p className="mt-2 text-xs text-slate-600">{new Date(report.created_at).toLocaleString()} · {report.lat.toFixed(4)}, {report.lon.toFixed(4)}</p></div>
+                  <div className="min-w-0 flex-1"><h3 className="font-semibold capitalize text-slate-900">{report.type.replace(/_/g, " ")} report</h3><p className="mt-1 line-clamp-2 text-sm text-slate-600">{displayEmergencyCopy(report.description)}</p><p className="mt-2 text-xs text-slate-600">{new Date(report.created_at).toLocaleString()} · {report.lat.toFixed(4)}, {report.lon.toFixed(4)}</p></div>
                   <div className="flex shrink-0 flex-col items-end gap-2"><span className={`badge capitalize ${statusClass[report.status] || "badge-neutral"}`}>{report.status.replace(/_/g, " ")}</span><Link href={`/incidents?report=${encodeURIComponent(report.id)}`} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">View report <span aria-hidden="true">→</span></Link></div>
                 </div>
               </article>)}</div>}
@@ -178,8 +168,8 @@ export default function OfficialDashboard() {
         <div className="mb-3 flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-900">Field officer work reports</h2><p className="mt-1 text-sm text-slate-500">Recent completion updates submitted from the field.</p></div><Link href="/field-officers" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">View assignments <span aria-hidden="true">→</span></Link></div>
         {officerReportsUnavailable && <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Officer report data is unavailable because the backend has not loaded the latest routes. Restart the backend service, then refresh.</p>}
         {loading ? <p role="status" className="card p-5 text-sm text-slate-500">Loading officer reports…</p> : officerTasks.length === 0 ? <p className="card p-5 text-sm text-slate-500">No field officer completion reports yet.</p> : <div className="grid gap-3 xl:grid-cols-2">{officerTasks.slice(0, 4).map((task) => <article key={task.id} className="card p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{task.assignee_name || "Field officer"}</h3><p className="mt-1 text-sm text-slate-600">{dashboardCopy(task.message)}</p><p className="mt-1 text-xs text-slate-500">Incident {task.incident_id || "unavailable"}{task.completed_at ? ` · ${new Date(task.completed_at).toLocaleString()}` : ""}</p></div><span className={`badge ${task.completion_acknowledged_at ? "badge-success" : "badge-warning"}`}>{task.completion_acknowledged_at ? "Acknowledged" : "Needs review"}</span></div>
-          <p className="mt-3 whitespace-pre-wrap rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">{dashboardCopy(task.completion_note)}</p>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-900">{task.assignee_name || "Field officer"}</h3><p className="mt-1 text-sm text-slate-600">{displayEmergencyCopy(task.message)}</p><p className="mt-1 text-xs text-slate-500">Incident {task.incident_id || "unavailable"}{task.completed_at ? ` · ${new Date(task.completed_at).toLocaleString()}` : ""}</p></div><span className={`badge ${task.completion_acknowledged_at ? "badge-success" : "badge-warning"}`}>{task.completion_acknowledged_at ? "Acknowledged" : "Needs review"}</span></div>
+          <p className="mt-3 whitespace-pre-wrap rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">{displayEmergencyCopy(task.completion_note)}</p>
           {!task.completion_acknowledged_at && <button type="button" disabled={busyReport === task.id} onClick={() => void acknowledgeOfficerReport(task)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyReport === task.id ? "Saving…" : "Acknowledge report"}</button>}
         </article>)}</div>}
       </section>

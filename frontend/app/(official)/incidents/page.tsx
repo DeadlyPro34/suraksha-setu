@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { analyzeReport, getReports, getResponsePlans } from "@/lib/api";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 import { Report, ResponsePlanSummary } from "@/lib/types";
 import { ReportMedia } from "@/components/ReportMedia";
 
@@ -68,7 +69,7 @@ export default function IncidentsPage() {
       if (queue === "needs_analysis" && analyzed) return false;
       if (queue === "analyzed" && !analyzed) return false;
       if (!query) return true;
-      return [report.type, report.description, report.id, statusLabel[report.status]]
+      return [report.type, displayEmergencyCopy(report.description), report.id, statusLabel[report.status]]
         .some((value) => value?.toLowerCase().includes(query));
     });
   }, [reports, latestPlanByReport, queue, search, focusReportId]);
@@ -145,7 +146,7 @@ export default function IncidentsPage() {
                     <span className="badge capitalize">{statusLabel[report.status] || report.status.replace(/_/g, " ")}</span>
                     {plan ? <span className="badge badge-info">Plan: {plan.status.replace(/_/g, " ")} · priority {plan.priority_score.toFixed(1)}</span> : <span className="badge badge-warning">Needs analysis</span>}
                   </div>
-                  <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{report.description}</p>
+                  <p className="mt-2 line-clamp-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{displayEmergencyCopy(report.description)}</p>
                   <p className="mt-2 text-xs text-slate-500">{new Date(report.created_at).toLocaleString()} · {report.lat.toFixed(5)}, {report.lon.toFixed(5)}</p>
                 </div>
               </div>
@@ -155,7 +156,7 @@ export default function IncidentsPage() {
             </div>
             <details open={report.id === focusReportId} className="mt-3 border-t border-slate-100 pt-3">
               <summary className="cursor-pointer text-sm font-semibold text-slate-700">Report details and evidence</summary>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{report.description}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{displayEmergencyCopy(report.description)}</p>
               {report.image_url && (report.image_url.startsWith("/api/media/")
                 ? <ReportMedia url={report.image_url} />
                 : <a className="mt-3 inline-block text-sm font-semibold text-blue-700 underline" href={report.image_url} target="_blank" rel="noreferrer">Open attached media</a>)}

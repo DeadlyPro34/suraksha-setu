@@ -11,6 +11,7 @@ import {
   getVolunteerSafetyEvents,
   resolveVolunteerSafetyEvent,
 } from "@/lib/api";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 import { Dispatch, ResponsePlanSummary, User, VolunteerSafetyEvent } from "@/lib/types";
 
 type Volunteer = Pick<User, "id" | "name" | "phone"> & { available: boolean; skills: string | null; languages: string | null; has_transport: boolean };
@@ -178,7 +179,7 @@ export default function VolunteersPage() {
     finally { setBusy(null); }
   };
 
-  const planLabel = (plan: ResponsePlanSummary) => plan.report_description || `Incident ${plan.incident_id}`;
+  const planLabel = (plan: ResponsePlanSummary) => displayEmergencyCopy(plan.report_description) || `Incident ${plan.incident_id}`;
   const slotStatusLabel: Record<Dispatch["status"], string> = {
     pending: "Open slot",
     sent: "Assigned · awaiting response",

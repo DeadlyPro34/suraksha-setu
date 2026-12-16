@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { acknowledgeDispatchCompletion, addOfficialDispatchUpdate, assignDispatch, assignVolunteersToSupportRequest, getFieldOfficers, getFieldOfficerSupportRequests, getFieldOfficerTasks, getUnassignedDispatches, getVolunteerTasks, getVolunteers } from "@/lib/api";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 import { Dispatch, FieldOfficerSupportRequest, User } from "@/lib/types";
 import { SupportConversation } from "@/components/SupportConversation";
 
@@ -173,7 +174,7 @@ export default function FieldOfficersPage() {
             {dispatches.map((dispatch) => (
               <article key={dispatch.id} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-slate-200 p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-slate-900">{dispatch.message}</p>
+                  <p className="font-medium text-slate-900">{displayEmergencyCopy(dispatch.message)}</p>
                   <p className="mt-1 text-xs text-slate-500">Incident {dispatch.incident_id || "unavailable"}{dispatch.priority_score != null ? ` · Priority ${dispatch.priority_score}` : ""}</p>
                 </div>
                 {officers.length > 0 ? <div className="w-full space-y-2 sm:w-auto">
@@ -183,7 +184,7 @@ export default function FieldOfficersPage() {
                     <textarea aria-label="Special instructions" rows={1} placeholder="Special instructions (optional)" className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-3" value={assignmentDetails[dispatch.id]?.instructions || ""} onChange={(event) => setAssignmentDetails((cur) => ({ ...cur, [dispatch.id]: { instructions: event.target.value, meeting_point: cur[dispatch.id]?.meeting_point || "", due_at: cur[dispatch.id]?.due_at || "" } }))} />
                   </div>
                   <div className="flex flex-wrap gap-2">
-                  <select aria-label={`Choose field officer for ${dispatch.message}`} className="min-w-52 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:flex-none" value={selectedOfficer[dispatch.id] || ""} onChange={(event) => setSelectedOfficer((current) => ({ ...current, [dispatch.id]: event.target.value }))}>
+                  <select aria-label={`Choose field officer for ${displayEmergencyCopy(dispatch.message)}`} className="min-w-52 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:flex-none" value={selectedOfficer[dispatch.id] || ""} onChange={(event) => setSelectedOfficer((current) => ({ ...current, [dispatch.id]: event.target.value }))}>
                     <option value="">Choose field officer</option>
                     {officers.map((officer) => <option key={officer.id} value={officer.id}>{officer.name}</option>)}
                   </select>
@@ -207,12 +208,12 @@ export default function FieldOfficersPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-slate-900">{task.assignee_name || "Field officer"}</p><span className={`badge ${task.status === "completed" ? "badge-success" : task.status === "needs_help" ? "badge-danger" : ["acknowledged", "en_route", "arrived"].includes(task.status) ? "badge-info" : "badge-warning"}`}>{task.status.replace(/_/g, " ")}</span></div>
-                <p className="mt-1 text-sm text-slate-700">{task.message}</p>
+                <p className="mt-1 text-sm text-slate-700">{displayEmergencyCopy(task.message)}</p>
                 <p className="mt-1 text-xs text-slate-500">Incident {task.incident_id || "unavailable"}{task.completed_at ? ` · Reported ${new Date(task.completed_at).toLocaleString()}` : ""}</p>
               </div>
             </div>
             {task.instructions && <p className="mt-2 text-sm text-slate-700"><strong>Instructions:</strong> {task.instructions}</p>}{task.meeting_point && <p className="mt-1 text-sm text-slate-700"><strong>Meeting point:</strong> {task.meeting_point}</p>}{task.due_at && <p className="mt-1 text-sm text-slate-700"><strong>Due:</strong> {new Date(task.due_at).toLocaleString()}</p>}
-            {task.completion_note && <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3"><p className="text-sm font-semibold text-emerald-900">Officer work report</p><p className="mt-1 whitespace-pre-wrap text-sm text-emerald-950">{task.completion_note}</p>{task.completion_acknowledged_at ? <p className="mt-2 text-xs font-semibold text-emerald-800">Acknowledged · {new Date(task.completion_acknowledged_at).toLocaleString()}</p> : <button type="button" disabled={busyId === task.id} onClick={() => void acknowledgeReport(task)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyId === task.id ? "Saving…" : "Acknowledge report"}</button>}</div>}
+            {task.completion_note && <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3"><p className="text-sm font-semibold text-emerald-900">Officer work report</p><p className="mt-1 whitespace-pre-wrap text-sm text-emerald-950">{displayEmergencyCopy(task.completion_note)}</p>{task.completion_acknowledged_at ? <p className="mt-2 text-xs font-semibold text-emerald-800">Acknowledged · {new Date(task.completion_acknowledged_at).toLocaleString()}</p> : <button type="button" disabled={busyId === task.id} onClick={() => void acknowledgeReport(task)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busyId === task.id ? "Saving…" : "Acknowledge report"}</button>}</div>}
             {task.updates?.length ? <div className="mt-3 space-y-2"><h4 className="text-sm font-semibold text-slate-800">Assignment activity</h4>{task.updates.map((update) => <div key={update.id} className={`rounded-lg border p-3 ${update.kind === "blocker" ? "border-amber-200 bg-amber-50" : update.kind === "official_instruction" ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-slate-50"}`}><div className="flex flex-wrap justify-between gap-2"><span className="text-sm font-semibold text-slate-800">{update.author_name} · {update.kind.replace(/_/g, " ")}</span><time className="text-xs text-slate-500">{new Date(update.created_at).toLocaleString()}</time></div><p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">{update.note}</p>{update.remaining_work && <p className="mt-1 text-sm"><strong>Remaining:</strong> {update.remaining_work}</p>}{update.resources_used && <p className="mt-1 text-sm"><strong>Resources used:</strong> {update.resources_used}</p>}{update.media_id && <a className="mt-2 inline-block text-sm font-semibold text-blue-700 underline" href={`/api-bridge/api/media/${update.media_id}`} target="_blank" rel="noreferrer">View attached photo</a>}</div>)}</div> : <p className="mt-3 text-sm text-slate-500">No officer updates yet.</p>}
             {task.status !== "completed" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); void replyToOfficer(task); }}><input aria-label="Reply with instruction" placeholder="Send an instruction or reply to the officer" className="min-w-56 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" value={officialReplies[task.id] || ""} onChange={(event) => setOfficialReplies((current) => ({ ...current, [task.id]: event.target.value }))} /><button type="submit" disabled={busyId === task.id || !officialReplies[task.id]?.trim()} className="rounded-lg border border-blue-300 px-3 py-2 text-sm font-semibold text-blue-800 disabled:opacity-50">Send instruction</button></form>}
           </article>

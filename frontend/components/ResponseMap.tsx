@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Alert, Dispatch, Shelter, VolunteerLocation, VolunteerSafetyEvent } from "@/lib/types";
+import { displayEmergencyCopy } from "@/lib/displayCopy";
 
 const alertColors: Record<string, string> = {
   evacuation: "#dc2626",
@@ -146,7 +147,7 @@ export function ResponseMap({ alerts, shelters, showAlerts, showShelters, volunt
       <Popup><div className="min-w-48"><strong>{volunteer.volunteer_name}</strong><p className="mt-1">{volunteer.task}</p><p className="mt-1 capitalize text-xs">Status: {volunteer.status.replace(/_/g, " ")}</p><p className="text-xs text-slate-500">Location updated {new Date(volunteer.updated_at).toLocaleTimeString()}</p></div></Popup>
     </Marker>)}
     {showTasks && taskLocations.filter((task) => task.status !== "completed" && task.lat != null && task.lon != null && isValidPoint(task.lat, task.lon)).map((task) => <Marker key={`task-${task.id}`} position={[task.lat as number, task.lon as number]} icon={markerIcon("#0891b2", "task")}>
-      <Popup><div className="min-w-48"><strong>Volunteer task</strong><p className="mt-1">{task.message}</p><p className="mt-1 capitalize text-xs">Status: {task.status.replace(/_/g, " ")}</p>{task.assignee_name && <p className="text-xs">Assigned to {task.assignee_name}</p>}</div></Popup>
+      <Popup><div className="min-w-48"><strong>Volunteer task</strong><p className="mt-1">{displayEmergencyCopy(task.message)}</p><p className="mt-1 capitalize text-xs">Status: {task.status.replace(/_/g, " ")}</p>{task.assignee_name && <p className="text-xs">Assigned to {task.assignee_name}</p>}</div></Popup>
     </Marker>)}
     {showSafetyEvents && safetyEvents.filter((event) => event.lat != null && event.lon != null && isValidPoint(event.lat, event.lon)).map((event) => <Marker key={`safety-${event.id}`} position={[event.lat as number, event.lon as number]} icon={markerIcon(event.event_type === "sos" ? "#b91c1c" : "#d97706", "sos")}>
       <Popup><div className="min-w-48"><strong>{event.event_type === "sos" ? "Volunteer SOS" : "Missed shift check-in"}</strong><p className="mt-1">{event.volunteer_name} · {event.phone}</p><p className="mt-1">{event.task}</p><p className="mt-1 text-xs text-slate-500">Location: {event.location_source.replace(/_/g, " ")}{event.accuracy_m != null ? ` · ±${Math.round(event.accuracy_m)} m accuracy` : ""}</p><p className="mt-1 text-xs text-slate-500">{event.message}</p></div></Popup>
